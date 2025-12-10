@@ -1,0 +1,13 @@
+import type { ReactNode } from "react";
+import { Navigate } from "react-router-dom";
+import { useAuth } from "../../modules/auth/auth.context";
+
+export function PublicRoute({children}: {children: ReactNode}) {
+  const {token} = useAuth();
+
+  if (token) {
+    return <Navigate to="/home" replace />
+  }
+
+  return children;
+}
