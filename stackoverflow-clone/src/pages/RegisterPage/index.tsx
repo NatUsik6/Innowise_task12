@@ -1,3 +1,93 @@
+import { useState } from "react";
+import { Input } from "../../ui/Input/Input";
+import { Button } from "../../ui/Button/Button";
+import { Link, useNavigate } from "react-router-dom";
+import { registerUser } from "../../modules/auth/auth.api";
+
 export const RegisterPage = () => {
-  return <div>Register Page</div>;
-}
+  const navigate = useNavigate();
+
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleRegister =  async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+
+    if (!username || !password || !confirm) {
+      setError("Please fill in all fields");
+      return;
+    }
+
+    if (password !== confirm) {
+      setError("Passwords do not match");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      await registerUser({ username, password }); 
+      
+      navigate("/login"); 
+
+    } catch (_err) {
+      void _err; 
+      setError("Registration failed. This username may already be taken or server error.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
+      <form
+        onSubmit={handleRegister}
+        className="bg-white p-6 rounded-lg shadow-md w-full max-w-sm flex flex-col gap-4"
+      >
+        <h2 className="text-xl font-semibold text-center">Register</h2>
+
+        <Input
+          label="Username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          placeholder="Create a username"
+          disabled={isLoading}
+        />
+
+        <Input
+          type="password"
+          label="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Create a password"
+          disabled={isLoading}
+        />
+
+        <Input
+          type="password"
+          label="Confirm Password"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          placeholder="Confirm password"
+          disabled={isLoading}
+        />
+
+        {error && <p className="text-red-500 text-sm">{error}</p>}
+
+        <Button type="submit" className="w-full" disabled={isLoading}>
+          {isLoading ? 'Creating account...' : 'Create account'}
+        </Button>
+
+        <p className="text-center text-sm text-gray-600">
+          Already have an account?{" "}
+          <Link to="/login" className="text-blue-600 hover:underline">
+            Sign in
+          </Link>
+        </p>
+      </form>
+    </div>
+  );
+};
