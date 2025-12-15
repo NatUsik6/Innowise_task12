@@ -1,24 +1,20 @@
-import { useEffect, useState } from "react";
-import { useAuth } from "../../modules/auth/auth.context";
+import { useState } from "react";
+import { useAuth } from "../../modules/auth/hooks/useAuth";
 import { Input } from "../../ui/Input/Input";
 import { Button } from "../../ui/Button/Button";
 import { Link, useNavigate } from "react-router-dom";
+import { loginUser } from "../../modules/auth";
 
 export const LoginPage = () => {
-  const { login, isAuthenticated } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
-  const [error, setError] = useState("");
 
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate("/home");
-    }
-  }, [isAuthenticated, navigate]);
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     setError("");
@@ -28,8 +24,23 @@ export const LoginPage = () => {
       return;
     }
 
-    login("fake_token_123");
-    navigate("/home");
+    setIsLoading(true);
+
+    try {
+      const data = await loginUser({username, password});
+
+      if (data.token) {
+        login(data.token);
+        navigate("/home");
+      } else {
+        setError("Login failed: Invalid server response.");
+      }
+    } catch (_err) {
+      void _err;
+      setError("Login failed. Please check your username and password.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -46,6 +57,7 @@ export const LoginPage = () => {
           onChange={(e) => setUsername(e.target.value)}
           placeholder="Enter username"
           className="w-full"
+          disabled={isLoading}
         />
 
         <Input
@@ -55,16 +67,17 @@ export const LoginPage = () => {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Enter password"
           className="w-full"
+          disabled={isLoading}
         />
 
         {error && <p className="text-red-500 text-sm">{error}</p>}
 
-        <Button type="submit" className="w-full">
-          Sign In
+        <Button type="submit" className="w-full" disabled={isLoading}>
+          {isLoading ? 'Signing In...' : 'Sign In'}
         </Button>
         <p className="text-center text-sm text-gray-600">
           Don't have an account?{" "}
-          <Link to="/signup" className="text-blue-600 hover:underline">
+          <Link to="/register" className="text-blue-600 hover:underline">
             Sign up
           </Link>
         </p>
