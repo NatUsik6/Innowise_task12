@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useAuth } from "../../modules/auth/auth.context";
+import { useAuth } from "../../modules/auth/hooks/useAuth";
 import { Navigate } from "react-router-dom";
 
 export function ProtectedRoute({children}: {children: ReactNode}) {
