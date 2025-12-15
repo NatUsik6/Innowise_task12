@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../../modules/auth/auth.context";
+import { useAuth } from "../../modules/auth/hooks/useAuth";
 
 export function PublicRoute({children}: {children: ReactNode}) {
   const {token} = useAuth();
