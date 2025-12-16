@@ -27,14 +27,11 @@ export const LoginPage = () => {
     setIsLoading(true);
 
     try {
-      const data = await loginUser({username, password});
+      const user = await loginUser({username, password});
 
-      if (data.token) {
-        login(data.token);
-        navigate("/home");
-      } else {
-        setError("Login failed: Invalid server response.");
-      }
+      login(user);
+      navigate("/home");
+
     } catch (_err) {
       void _err;
       setError("Login failed. Please check your username and password.");

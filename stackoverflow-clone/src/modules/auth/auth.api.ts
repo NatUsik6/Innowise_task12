@@ -5,29 +5,39 @@ export interface AuthPayload {
   password: string;
 }
 
-export interface LoginResponse {
-  token: string;
-}
-
-export interface RegisterResponse {
-  userId: string; 
+export interface UserDto {
+  id: string;
   username: string;
 }
 
-export const loginUser = async (payload: AuthPayload): Promise<LoginResponse> => {
+export const loginUser = async (payload: AuthPayload): Promise<UserDto> => {
   const data = await fetchClient('/auth/login', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
 
-  return data as LoginResponse;
+  return data as UserDto;
 };
 
-export const registerUser = async (payload: AuthPayload): Promise<RegisterResponse | null> => {
-  const data = await fetchClient('auth/register', {
+export const registerUser = async (payload: AuthPayload): Promise<UserDto> => {
+  const data = await fetchClient('/register', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
 
-  return data as RegisterResponse | null;
+  return data as UserDto;
 }
+
+export const getAuthUser = async (): Promise<UserDto> => {
+  const data = await fetchClient ('/auth', {
+    method: 'GET'
+  });
+
+  return data as UserDto;
+}
+
+export const logoutUser = async (): Promise<void> => {
+  await fetchClient('/auth/logout', {
+    method: 'POST'
+  });
+};

@@ -1,9 +1,10 @@
 import { createContext } from "react";
+import type { UserDto } from "./auth.api";
 
 export interface AuthContextType {
-  token: string | null;
+  user: UserDto | null;
   isAuthenticated: boolean;
-  login: (token: string) => void;
+  login: (user: UserDto) => void;
   logout: () => void;
 }
 
