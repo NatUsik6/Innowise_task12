@@ -1,15 +1,20 @@
 const API_BASE_URL = 'https://codelang.vercel.app/api';
 
 export const fetchClient = async (url: string, options: RequestInit = {}) => {
+  const token = localStorage.getItem('token');
+
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
     ...options.headers,
   };
 
+  if (token) {
+    (headers as Record<string, string>)['Authorization'] = `Bearer ${token}`;
+  }
+
   const finalOptions: RequestInit = {
     ...options,
     headers,
-    credentials: 'include' as RequestCredentials, 
   };
 
   try {

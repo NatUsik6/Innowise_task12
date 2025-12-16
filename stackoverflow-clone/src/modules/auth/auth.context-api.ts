@@ -4,7 +4,7 @@ import type { UserDto } from "./auth.api";
 export interface AuthContextType {
   user: UserDto | null;
   isAuthenticated: boolean;
-  login: (user: UserDto) => void;
+  login: (newToken: string) => void;
   logout: () => void;
 }
 

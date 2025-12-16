@@ -2,10 +2,12 @@ import { useState } from "react";
 import { Input } from "../../ui/Input/Input";
 import { Button } from "../../ui/Button/Button";
 import { Link, useNavigate } from "react-router-dom";
-import { registerUser } from "../../modules/auth/auth.api";
+import { loginUser, registerUser } from "../../modules/auth/auth.api";
+import { useAuth } from "../../modules/auth/hooks/useAuth";
 
 export const RegisterPage = () => {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -29,13 +31,17 @@ export const RegisterPage = () => {
 
     setIsLoading(true);
     try {
-      await registerUser({ username, password }); 
+      await registerUser({ username, password });
+
+      const user = await loginUser({ username, password });
+      const fakeToken = `auth_${user.id}_${Date.now()}`; 
+      login(fakeToken);
       
-      navigate("/login"); 
+      navigate("/home"); 
 
     } catch (_err) {
       void _err; 
-      setError("Registration failed. This username may already be taken or server error.");
+      setError("Registration/Login failed. This username may already be taken or server error.");
     } finally {
       setIsLoading(false);
     }

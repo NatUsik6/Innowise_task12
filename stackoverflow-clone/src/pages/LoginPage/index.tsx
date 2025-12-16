@@ -29,7 +29,8 @@ export const LoginPage = () => {
     try {
       const user = await loginUser({username, password});
 
-      login(user);
+      const fakeToken = `auth_${user.id}_${Date.now()}`; 
+      login(fakeToken);
       navigate("/home");
 
     } catch (_err) {
