@@ -1,27 +1,44 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AuthContext } from "./auth.context-api";
-
-const TOKEN_KEY = 'token';
+import { getAuthUser, logoutUser, type UserDto } from "./auth.api";
 
 export const AuthProvider = ({children}: {children: ReactNode}) => {
-  const [token, setToken] = useState<string | null>(() => {
-    return localStorage.getItem(TOKEN_KEY);
-  });
+  const [user, setUser] = useState<UserDto | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const isAuthenticated = Boolean(token);
+  const isAuthenticated = Boolean(user);
 
-  const login = (newToken: string) => {
-    setToken(newToken);
-    localStorage.setItem(TOKEN_KEY, newToken);
+  useEffect(() =>{
+    const checkAuth = async () => {
+      try {
+        const authUser = await getAuthUser();
+        setUser(authUser);
+      } catch {
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkAuth();
+  }, []);
+
+
+  const login = (userData: UserDto) => {
+    setUser(userData);
   };
 
-  const logout = () => {
-    setToken(null);
-    localStorage.removeItem(TOKEN_KEY);
+  const logout = async () => {
+    await logoutUser();
+    setUser(null);
   };
+
+  if (loading) {
+    return <div>Loading user session...</div> 
+  }
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, login , logout, user: null,}}>
+    <AuthContext.Provider value={{ isAuthenticated, login, logout, user}}>
       {children}
     </AuthContext.Provider>
   );

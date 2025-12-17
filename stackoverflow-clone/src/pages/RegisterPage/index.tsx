@@ -34,8 +34,7 @@ export const RegisterPage = () => {
       await registerUser({ username, password });
 
       const user = await loginUser({ username, password });
-      const fakeToken = `auth_${user.id}_${Date.now()}`; 
-      login(fakeToken);
+      login(user);
       
       navigate("/home"); 
 

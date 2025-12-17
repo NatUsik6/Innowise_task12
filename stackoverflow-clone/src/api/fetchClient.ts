@@ -1,20 +1,19 @@
-const API_BASE_URL = 'https://codelang.vercel.app/api';
+type Primitive = string | number | boolean | undefined | null;
+type QueryParams = Record<string, Primitive | Primitive[]>;
+
+const API_BASE_URL = '/api';
 
 export const fetchClient = async (url: string, options: RequestInit = {}) => {
-  const token = localStorage.getItem('token');
 
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
     ...options.headers,
   };
 
-  if (token) {
-    (headers as Record<string, string>)['Authorization'] = `Bearer ${token}`;
-  }
-
   const finalOptions: RequestInit = {
     ...options,
     headers,
+    credentials: 'include' as RequestCredentials,
   };
 
   try {
@@ -36,3 +35,24 @@ export const fetchClient = async (url: string, options: RequestInit = {}) => {
     throw error;
   }
 };
+
+export const fetchClientApi = {
+  get: async <T>(path: string, options?: { params?: QueryParams }): Promise<T> => {
+    let finalPath = path;
+    if (options?.params) {
+      const query = new URLSearchParams(options.params as Record<string, string>).toString();
+      finalPath = `${path}?${query}`;
+    }
+    const data = await fetchClient(finalPath, { method: 'GET' });
+
+    return data as T;
+  },
+
+  post: async <T, U = unknown>(path: string, body?: U, options: RequestInit = {}): Promise<T> => {
+    return fetchClient(path, {
+      ...options,
+      method: 'POST',
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  },
+}  
