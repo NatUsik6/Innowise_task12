@@ -3,9 +3,9 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "../../modules/auth/hooks/useAuth";
 
 export function PublicRoute({children}: {children: ReactNode}) {
-  const {token} = useAuth();
+  const {isAuthenticated} = useAuth();
 
-  if (token) {
+  if (isAuthenticated) {
     return <Navigate to="/home" replace />
   }
 
