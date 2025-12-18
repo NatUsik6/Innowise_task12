@@ -1,3 +1,118 @@
+import { useEffect, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { PostCard } from '../../components/PostCard';
+import { getSnippets, markSnippet } from '../../modules/posts/post.api';
+import type { MarkDto, MarkType, SnippetDto } from '../../types/post.types';
+import { useAuth } from '../../modules/auth/hooks/useAuth';
+
 export const HomePage = () => {
-  return <div>Home Page</div>;
-}
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+
+  const [posts, setPosts] = useState<SnippetDto[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+
+  const LIMIT = 10;
+
+  const loadPosts = useCallback(async (pageToLoad: number) => {
+    setLoading(true);
+    try {
+      const response = await getSnippets(pageToLoad, LIMIT);
+
+      if (response && Array.isArray(response.data)) {
+        setPosts(prev => 
+          pageToLoad === 1 ? response.data : [...prev, ...response.data]
+        );
+        setHasMore(pageToLoad < response.meta.totalPages);
+      }
+
+    } catch (error) {
+      console.error('Error receiving posts', error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadPosts(1);
+  }, [loadPosts]);
+
+  const handleLoadMore = () => {
+    const nextPage = page + 1;
+    setPage(nextPage);
+    loadPosts(nextPage);
+  };
+
+  const handleMark = async (id: string, type: MarkType) => {
+    try {
+      await markSnippet(id, type);
+      setPosts((prev) =>
+        prev.map((post) => {
+          if (post.id === id) {
+            const newMark: MarkDto = {
+              id: Date.now().toString(),
+              type: type.toLowerCase() as 'like' | 'dislike',
+              user: post.user,
+            };
+            return {
+              ...post,
+              marks: [...post.marks, newMark]
+            };
+          }
+          return post;
+        }));
+    } catch (error) {
+      console.error('Error marking post', error);
+    }
+  };
+
+  const handleCommentsClick = (id: string) => {
+    navigate(`/post/${id}`);
+  };
+
+  return (
+    <div className="flex flex-col items-center py-10 px-4 bg-white min-h-screen">
+      <div className="w-full max-w-4xl">
+        <div className="text-center mb-10">
+          <h1 className="text-3xl font-medium text-gray-800 mb-2 font-sans">Welcome to Codelang!</h1>
+          <div className="text-5xl font-light text-gray-900">{"</>"}</div>
+          <div className="flex justify-center items-center gap-3 mt-8 text-gray-300">
+            <button className="text-xl hover:text-gray-500 transition-colors">{"‹"}</button>
+            <span className="w-8 h-8 flex items-center justify-center border border-gray-200 text-sm text-gray-700 bg-white shadow-sm rounded-sm">
+              {page}
+            </span>
+            <button className="text-xl hover:text-gray-500 transition-colors">{"›"}</button>
+          </div>
+        </div>
+        <div className="space-y-6">
+          {posts.map(post => (
+            <PostCard 
+              key={post.id} 
+              snippet={post} 
+              isLoggedIn={isAuthenticated}
+              onMark={handleMark}
+              onCommentsClick={handleCommentsClick}
+            />
+          ))}
+        </div>
+
+        {loading && (
+          <div className="text-center py-10 text-gray-400 animate-pulse">Loading posts...</div>
+        )}
+
+        {hasMore && !loading && (
+          <div className="flex justify-center mt-12">
+            <button 
+              onClick={handleLoadMore}
+              className="text-sm text-blue-500 hover:text-blue-700 font-medium transition-colors"
+            >
+              Show more...
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
