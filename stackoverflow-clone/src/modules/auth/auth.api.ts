@@ -1,14 +1,5 @@
 import { fetchClient } from "../../api/fetchClient";
-
-export interface AuthPayload {
-  username: string;
-  password: string;
-}
-
-export interface UserDto {
-  id: string;
-  username: string;
-}
+import type { AuthPayload, UserDto } from "./auth.types";
 
 export const loginUser = async (payload: AuthPayload): Promise<UserDto> => {
   const data = await fetchClient('/auth/login', {
