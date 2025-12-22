@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AuthContext } from "./auth.context-api";
-import { getAuthUser, logoutUser, type UserDto } from "./auth.api";
+import { getAuthUser, logoutUser } from "./auth.api";
+import type { UserDto } from "./auth.types";
 
 export const AuthProvider = ({children}: {children: ReactNode}) => {
   const [user, setUser] = useState<UserDto | null>(null);
