@@ -48,8 +48,8 @@ export const HomePage = () => {
   const handleMark = async (id: string, type: MarkType) => {
     try {
       await markSnippet(id, type);
-      setPosts((prev) =>
-        prev.map((post) => {
+      setPosts(prev =>
+        prev.map(post => {
           if (post.id === id) {
             const newMark: MarkDto = {
               id: Date.now().toString(),
@@ -78,13 +78,6 @@ export const HomePage = () => {
         <div className="text-center mb-10">
           <h1 className="text-3xl font-medium text-gray-800 mb-2 font-sans">Welcome to Codelang!</h1>
           <div className="text-5xl font-light text-gray-900">{"</>"}</div>
-          <div className="flex justify-center items-center gap-3 mt-8 text-gray-300">
-            <button className="text-xl hover:text-gray-500 transition-colors">{"‹"}</button>
-            <span className="w-8 h-8 flex items-center justify-center border border-gray-200 text-sm text-gray-700 bg-white shadow-sm rounded-sm">
-              {page}
-            </span>
-            <button className="text-xl hover:text-gray-500 transition-colors">{"›"}</button>
-          </div>
         </div>
         <div className="space-y-6">
           {posts.map(post => (
