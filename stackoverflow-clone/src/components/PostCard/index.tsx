@@ -2,6 +2,8 @@ import React from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vs } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import type { MarkType, SnippetDto } from '../../types/post.types';
+import { MessageSquare, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { useAuth } from '../../modules/auth/hooks/useAuth';
 
 interface PostCardProps {
   snippet: SnippetDto;
@@ -11,9 +13,12 @@ interface PostCardProps {
 }
 
 export const PostCard: React.FC<PostCardProps> = ({ snippet, onMark, onCommentsClick, isLoggedIn }) => {
+  const { user } = useAuth();
   const likesCount = snippet.marks.filter(m => m.type === 'like').length;
   const dislikesCount = snippet.marks.filter(m => m.type === 'dislike').length;
-  const commentsCount = snippet.comments.length;
+  const myMark = snippet.marks.find(m => m.user?.id === user?.id);
+  const hasLiked = myMark?.type === 'like';
+  const hasDisliked = myMark?.type === 'dislike';
   return (
     <div className="bg-white border border-gray-200 rounded-sm overflow-hidden shadow-sm">
       <div className="flex justify-between items-center px-4 py-2 border-b border-gray-100">
@@ -42,29 +47,30 @@ export const PostCard: React.FC<PostCardProps> = ({ snippet, onMark, onCommentsC
       <div className="flex justify-between items-center px-4 py-2 border-t border-gray-100 text-gray-400">
         <div className="flex items-center gap-5">
           <button 
-            disabled={!isLoggedIn}
+            disabled={!isLoggedIn || hasLiked}
             onClick={() => onMark(snippet.id, 'LIKE')}
-            className="flex items-center gap-1 hover:text-blue-500 transition-colors disabled:opacity-50"
+            className={`flex items-center gap-1.5 transition-colors ${
+              hasLiked ? 'text-blue-600' : 'text-gray-500 hover:text-blue-500'
+            }`}
           >
+            <ThumbsUp size={16} fill={hasLiked ? "currentColor" : "none"} />
             <span className="text-xs font-bold">{likesCount}</span>
-            <span className="text-base">👍</span>
           </button>
           <button 
-            disabled={!isLoggedIn}
+            disabled={!isLoggedIn || hasDisliked}
             onClick={() => onMark(snippet.id, 'DISLIKE')}
-            className="flex items-center gap-1 hover:text-red-400 transition-colors disabled:opacity-50"
+            className={`flex items-center gap-1.5 transition-colors ${
+              hasDisliked ? 'text-red-600' : 'text-gray-500 hover:text-red-500'
+            }`}
           >
+            <ThumbsDown size={16} fill={hasDisliked ? "currentColor" : "none"}/>
             <span className="text-xs font-bold">{dislikesCount}</span>
-            <span className="text-base">👎</span>
           </button>
         </div>
         
-        <button 
-          onClick={() => onCommentsClick(snippet.id)}
-          className="flex items-center gap-1 hover:text-blue-500 transition-colors"
-        >
-          <span className="text-xs font-bold">{commentsCount}</span>
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+        <button onClick={() => onCommentsClick(snippet.id)} className="flex items-center gap-1.5 text-gray-400 hover:text-blue-500">
+          <span className="text-xs font-bold">{snippet.comments.length}</span>
+          <MessageSquare size={16} />
         </button>
       </div>
     </div>
