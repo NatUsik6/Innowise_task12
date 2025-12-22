@@ -15,7 +15,7 @@ export const getSnippets = async (page: number, limit: number = 15): Promise<Pag
 export const markSnippet = async (snippetId: string, type: MarkType): Promise<MarkSnippetDto> => {
   const response = await fetchClientApi.post<WrappedResponse<MarkSnippetDto>, { type: string }>(
     `/snippets/${snippetId}/mark`, 
-    { type: type.toLowerCase() }
+    { mark: type.toLowerCase() }
   );
   return response.data;
 };
