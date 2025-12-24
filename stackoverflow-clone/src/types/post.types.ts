@@ -10,8 +10,9 @@ export interface SnippetDto {
 }
 
 export interface CommentDto {
-  id: string;
+  id: number;
   content: string;
+  user?: UserDto;
 }
 
 export interface MarkDto {
@@ -37,4 +38,9 @@ export type MarkType = 'LIKE' | 'DISLIKE';
 
 export interface MarkSnippetDto {
   type: MarkType;
+}
+
+export interface CreateSnippetDto {
+  code: string;
+  language: string;
 }
