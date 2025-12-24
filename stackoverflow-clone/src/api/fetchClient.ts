@@ -49,10 +49,12 @@ export const fetchClientApi = {
   },
 
   post: async <T, U = unknown>(path: string, body?: U, options: RequestInit = {}): Promise<T> => {
-    return fetchClient(path, {
+    const data = await fetchClient(path, {
       ...options,
       method: 'POST',
       body: body ? JSON.stringify(body) : undefined,
     });
+    
+    return data as T;
   },
 }  
