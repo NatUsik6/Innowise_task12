@@ -1,5 +1,5 @@
 import { fetchClientApi } from "../../api/fetchClient";
-import type { MarkSnippetDto, MarkType, PaginatedSnippetsResponse } from "../../types/post.types";
+import type { CreateSnippetDto, MarkSnippetDto, MarkType, PaginatedSnippetsResponse, SnippetDto } from "../../types/post.types";
 
 interface WrappedResponse<T> {
   data: T;
@@ -13,9 +13,33 @@ export const getSnippets = async (page: number, limit: number = 15): Promise<Pag
 };
 
 export const markSnippet = async (snippetId: string, type: MarkType): Promise<MarkSnippetDto> => {
-  const response = await fetchClientApi.post<WrappedResponse<MarkSnippetDto>, { type: string }>(
+  const response = await fetchClientApi.post<WrappedResponse<MarkSnippetDto>, { mark: string }>(
     `/snippets/${snippetId}/mark`, 
     { mark: type.toLowerCase() }
   );
+  return response.data;
+};
+
+export const getOneSnippet = async (id: string): Promise<SnippetDto> => {
+  const response = await fetchClientApi.get<{data: SnippetDto}>(`/snippets/${id}`);
+  return response.data;
+}
+
+export const createSnippet = async (payload: CreateSnippetDto): Promise<SnippetDto> => {
+  const response = await fetchClientApi.post<WrappedResponse<SnippetDto>, CreateSnippetDto>(
+    "/snippets", 
+    payload
+  );
+  return response.data;
+}
+export const getLanguages = async (): Promise<string[]> => {
+  const response = await fetchClientApi.get<{ data: string[] }>("/snippets/languages");
+  return response.data;
+}
+
+export const getMySnippets = async (userId: string, page: number, limit: number = 15): Promise<PaginatedSnippetsResponse> => {
+  const response = await fetchClientApi.get<WrappedResponse<PaginatedSnippetsResponse>>("/snippets", { 
+      params: { userId, page, limit } 
+    });
   return response.data;
 };
