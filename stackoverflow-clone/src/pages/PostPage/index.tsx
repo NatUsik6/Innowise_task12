@@ -1,11 +1,10 @@
 import { useParams } from "react-router-dom";
 import { useAuth } from "../../modules/auth/hooks/useAuth";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { CommentDto, MarkType, SnippetDto } from "../../types/post.types";
 import { getOneSnippet, markSnippet } from "../../modules/posts/post.api";
 import { PostCard } from "../../components/PostCard";
 import { MessageSquare, Send } from "lucide-react";
-import { Socket } from "socket.io-client";
 import { fetchClientApi } from "../../api/fetchClient";
 
 export const PostPage = () => {
@@ -14,7 +13,6 @@ export const PostPage = () => {
   const [snippet, setSnippet] = useState<SnippetDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [commentText, setCommentText] = useState("");
-  const socketRef = useRef<Socket | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -23,37 +21,6 @@ export const PostPage = () => {
       .then(setSnippet)
       .catch(console.error)
       .finally(() => setLoading(false));
-
-    // const socket = io("https://codelang.vercel.app", {
-    //   transports: ["websocket"],
-    //   withCredentials: false,
-    //   forceNew: true,
-    // });
-    // socketRef.current = socket;
-
-    // socket.on("connect", () => {
-    //   console.log("Socket connected:", socket.id);
-    //   socket.emit("subscribe", { snippetId: Number(id) });
-    // });
-
-    // socket.on("connect_error", (err) => {
-    //   console.error("Socket connection error:", err.message);
-    // });
-
-    // socket.on("comment:create", (newComment: CommentDto) => {
-    //   setSnippet((prev) => {
-    //     if (!prev) return prev;
-    //     if (prev.comments.some(c => c.id === newComment.id)) return prev;
-    //     return { ...prev, comments: [...prev.comments, newComment] };
-    //   });
-    // });
-
-    return () => {
-      if (socketRef.current) {
-        socketRef.current.disconnect();
-        socketRef.current = null;
-      }
-    };
   }, [id]);
 
   const handleSendComment = async () => {
