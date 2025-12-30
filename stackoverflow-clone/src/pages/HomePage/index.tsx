@@ -4,6 +4,7 @@ import { PostCard } from '../../components/PostCard';
 import { getSnippets, markSnippet } from '../../modules/posts/post.api';
 import type { MarkDto, MarkType, SnippetDto } from '../../types/post.types';
 import { useAuth } from '../../modules/auth/hooks/useAuth';
+import { Button } from '../../ui/Button/Button';
 
 export const HomePage = () => {
   const navigate = useNavigate();
@@ -78,6 +79,29 @@ export const HomePage = () => {
         <div className="text-center mb-10">
           <h1 className="text-3xl font-medium text-gray-800 mb-2 font-sans">Welcome to Codelang!</h1>
           <div className="text-5xl font-light text-gray-900">{"</>"}</div>
+          {!isAuthenticated && (
+            <div className="bg-blue-50 border border-blue-100 rounded-lg p-6 mb-10 transition-all shadow-sm">
+              <p className="text-blue-800 mb-4 font-medium">
+                Sign in to share your snippets, leave comments and give marks!
+              </p>
+              <div className="flex justify-center gap-4">
+                <Button 
+                  variant="primary" 
+                  onClick={() => navigate('/login')}
+                  className="px-8"
+                >
+                  Join Community
+                </Button>
+                <Button 
+                  variant="secondary" 
+                  onClick={() => navigate('/register')}
+                  className="px-8 border border-blue-200"
+                >
+                  Create Account
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
         <div className="space-y-6">
           {posts.map(post => (
