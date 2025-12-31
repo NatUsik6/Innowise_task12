@@ -14,7 +14,6 @@ export const Sidebar = () => {
     { name: 'Questions', path: '/questions', icon: <HelpCircle size={18} /> },
     { name: 'Users', path: '/users', icon: <Users size={18} /> },
   ];
-  console.log("Current user in Sidebar:", user)
   return (
     <aside className="w-64 bg-[#005fb8] text-white flex flex-col h-screen sticky top-0">
       <div className="p-4 flex items-center gap-3 border-b border-blue-400/30">
