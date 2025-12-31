@@ -47,7 +47,7 @@ export const PostCard: React.FC<PostCardProps> = ({ snippet, onMark, onCommentsC
       <div className="flex justify-between items-center px-4 py-2 border-t border-gray-100 text-gray-400">
         <div className="flex items-center gap-5">
           <button 
-            disabled={!isLoggedIn || hasLiked}
+            disabled={!isLoggedIn}
             onClick={() => onMark(snippet.id, 'LIKE')}
             className={`flex items-center gap-1.5 transition-colors ${
               hasLiked ? 'text-blue-600' : 'text-gray-500 hover:text-blue-500'
@@ -57,7 +57,7 @@ export const PostCard: React.FC<PostCardProps> = ({ snippet, onMark, onCommentsC
             <span className="text-xs font-bold">{likesCount}</span>
           </button>
           <button 
-            disabled={!isLoggedIn || hasDisliked}
+            disabled={!isLoggedIn}
             onClick={() => onMark(snippet.id, 'DISLIKE')}
             className={`flex items-center gap-1.5 transition-colors ${
               hasDisliked ? 'text-red-600' : 'text-gray-500 hover:text-red-500'
