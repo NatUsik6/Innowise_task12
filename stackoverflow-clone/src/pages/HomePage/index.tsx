@@ -2,13 +2,13 @@ import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PostCard } from '../../components/PostCard';
 import { getSnippets, markSnippet } from '../../modules/posts/post.api';
-import type { MarkDto, MarkType, SnippetDto } from '../../types/post.types';
+import type { MarkType, SnippetDto } from '../../types/post.types';
 import { useAuth } from '../../modules/auth/hooks/useAuth';
 import { Button } from '../../ui/Button/Button';
 
 export const HomePage = () => {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
   const [posts, setPosts] = useState<SnippetDto[]>([]);
   const [loading, setLoading] = useState(false);
@@ -47,25 +47,30 @@ export const HomePage = () => {
   };
 
   const handleMark = async (id: string, type: MarkType) => {
+    if (!isAuthenticated || !user) return;
+    const post = posts.find(p => p.id === id);
+    if (!post) return;
+
+    const lowercaseType = type.toLowerCase() as 'like' | 'dislike';
+    const existingMark = post.marks.find(m => String(m.user.id) === String(user.id));
+    if (existingMark?.type === lowercaseType) {
+      return; 
+    }
+
+    setPosts(prev => prev.map(post => {
+      if (post.id === id) {
+        const otherMarks = post.marks.filter(m => String(m.user.id) !== String(user.id));
+        const newMark = { id: Date.now().toString(), type: lowercaseType, user };
+        return { ...post, marks: [...otherMarks, newMark] };
+      }
+      return post;
+    }));
+
     try {
-      await markSnippet(id, type);
-      setPosts(prev =>
-        prev.map(post => {
-          if (post.id === id) {
-            const newMark: MarkDto = {
-              id: Date.now().toString(),
-              type: type.toLowerCase() as 'like' | 'dislike',
-              user: post.user,
-            };
-            return {
-              ...post,
-              marks: [...post.marks, newMark]
-            };
-          }
-          return post;
-        }));
+      await markSnippet(id, type); 
     } catch (error) {
-      console.error('Error marking post', error);
+      console.error('Marking failed:', error);
+      loadPosts(page); 
     }
   };
 
