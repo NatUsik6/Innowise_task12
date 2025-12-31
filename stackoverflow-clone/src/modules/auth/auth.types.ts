@@ -4,6 +4,7 @@ export interface AuthPayload {
 }
 
 export interface UserDto {
-  id: string;
+  id: number;
   username: string;
+  role: string;
 }
