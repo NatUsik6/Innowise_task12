@@ -57,4 +57,13 @@ export const fetchClientApi = {
     
     return data as T;
   },
+
+  patch: async <T, U = unknown>(path: string, body?: U, options: RequestInit = {}): Promise<T> => {
+    const data = await fetchClient(path, {
+      ...options,
+      method: 'PATCH',
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    return data as T;
+  }
 }  
