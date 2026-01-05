@@ -19,17 +19,17 @@ export const AccountPage = () => {
 
   useEffect(() => {
     if (user?.id) {
-    const userId = Number(user.id);
-    
-    usersApi.getStats(userId)
-      .then((res) => {
-        if (res.data && res.data.statistic) {
-          setStats(res.data.statistic);
-        }
-      })
-      .catch((err) => {
-        console.error("Ошибка при получении статистики:", err);
-      });
+      const userId = Number(user.id);
+      
+      usersApi.getStats(userId)
+        .then((res) => {
+          if (res.data && res.data.statistic) {
+            setStats(res.data.statistic);
+          }
+        })
+        .catch((err) => {
+          console.error("Ошибка при получении статистики:", err);
+        });
     }
   }, [user?.id]);
 

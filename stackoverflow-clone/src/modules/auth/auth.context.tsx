@@ -9,7 +9,7 @@ export const AuthProvider = ({children}: {children: ReactNode}) => {
 
   const isAuthenticated = Boolean(user);
 
-  useEffect(() =>{
+  useEffect(() => {
     const checkAuth = async () => {
       try {
         const authUser = await getAuthUser();

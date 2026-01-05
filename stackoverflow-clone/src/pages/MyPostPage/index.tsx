@@ -17,8 +17,9 @@ export const MyPostsPage = () => {
     if (!user?.id) return;
     setLoading(true);
     try {
-      const response = await getMySnippets(user.id, pageToLoad);
-      setPosts(prev => pageToLoad === 1 ? response.data : [...prev, ...response.data]);
+      const response = await getMySnippets(String(user.id), pageToLoad);
+      const newPosts = response.data;
+      setPosts(prev => pageToLoad === 1 ? newPosts : [...prev, ...newPosts]);
       setHasMore(pageToLoad < response.meta.totalPages);
     } catch (error) {
       console.error('Error loading my posts', error);
@@ -38,10 +39,31 @@ export const MyPostsPage = () => {
   };
 
   const handleMark = async (id: string, type: MarkType) => {
+    if (!isAuthenticated || !user) return;
+    const post = posts.find(p => p.id === id);
+    if (!post) return;
+
+    const lowercaseType = type.toLowerCase() as 'like' | 'dislike';
+    const existingMark = post.marks.find(m => String(m.user.id) === String(user.id));
+    if (existingMark?.type === lowercaseType) {
+      return; 
+    }
+
+    setPosts(prev => prev.map(post => {
+      if (post.id === id) {
+        const otherMarks = post.marks.filter(m => String(m.user.id) !== String(user.id));
+        const newMark = { id: Date.now().toString(), type: lowercaseType, user };
+        return { ...post, marks: [...otherMarks, newMark] };
+      }
+      return post;
+    }));
+
     try {
-      await markSnippet(id, type);
-      loadPosts(1);
-    } catch (e) { console.error(e); }
+      await markSnippet(id, type); 
+    } catch (error) {
+      console.error('Marking failed:', error);
+      loadPosts(page); 
+    }
   };
 
   return (

@@ -4,7 +4,6 @@ type QueryParams = Record<string, Primitive | Primitive[]>;
 const API_BASE_URL = '/api';
 
 export const fetchClient = async (url: string, options: RequestInit = {}) => {
-
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
     ...options.headers,

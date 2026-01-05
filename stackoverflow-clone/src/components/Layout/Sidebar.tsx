@@ -22,13 +22,11 @@ export const Sidebar = () => {
             {user?.username?.[0] || 'G'}
           </span>
         </div>
-        
         <div className="overflow-hidden flex-1">
           <p className="text-sm font-semibold truncate">
             {user?.username || 'Guest'}
           </p>
         </div>
-        
         <button className="ml-auto opacity-70 hover:opacity-100 transition-opacity">
           <ChevronLeft size={16} />
         </button>

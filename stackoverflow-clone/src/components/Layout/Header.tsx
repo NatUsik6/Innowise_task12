@@ -11,8 +11,8 @@ export const Header = () => {
     <header className="bg-[#005fb8] text-white h-14 flex items-center justify-between px-6 shadow-md z-10">
       <Link to="/" className="flex items-center gap-2 font-bold tracking-wider">
         <span className="text-xl">{"</>"}</span>
-        <span>CODELANG</span>      </Link>
-
+        <span>CODELANG</span>
+      </Link>
       <div className="flex items-center gap-4">
         {isAuthenticated ? (
           <Button
