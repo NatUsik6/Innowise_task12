@@ -33,17 +33,19 @@ export const AccountPage = () => {
     }
   }, [user?.id]);
 
+  const [updateError, setUpdateError] = useState("");
+
   const handleUpdateUsername = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newUsername) return;
+    setUpdateError("");
     try {
       await usersApi.updateMeProfile(newUsername);
-      alert('Username updated successfully!');
     } catch (err) {
       if (err instanceof Error) {
-        alert(err.message);
+        setUpdateError(err.message);
       } else {
-        alert('An unknown error occurred');
+        setUpdateError('An unknown error occurred');
       }
     }
   };
@@ -51,12 +53,10 @@ export const AccountPage = () => {
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      alert("Passwords don't match!");
       return;
     }
     try {
       await usersApi.changePassword(passwordData);
-      alert('Password changed successfully!');
     } catch (err) {
       console.error(err);
     }
@@ -92,10 +92,10 @@ export const AccountPage = () => {
             <p>Role: {user.role || 'user'}</p>
           </div>
           <div className="flex gap-3">
-            <Button onClick={logout} className="bg-[#f07d00] hover:bg-[#d06d00] w-12 h-10 flex items-center justify-center rounded-sm">
+            <Button onClick={logout} className="!bg-[#f07d00] hover:bg-[#d06d00] w-12 h-10 flex items-center justify-center rounded-sm">
               <LogOut size={20} className="text-white" />
             </Button>
-            <Button className="bg-[#a30000] hover:bg-[#830000] w-12 h-10 flex items-center justify-center rounded-sm">
+            <Button className="!bg-[#a30000] hover:bg-[#830000] w-12 h-10 flex items-center justify-center rounded-sm">
               <Trash2 size={20} className="text-white" />
             </Button>
           </div>
@@ -112,6 +112,7 @@ export const AccountPage = () => {
               onChange={(e) => setNewUsername(e.target.value)}
               className="h-12 border-gray-300 rounded-sm"
             />
+            {updateError && <p className="text-xs text-red-500 mt-1">{updateError}</p>}
             <Button type="submit" className="w-full bg-[#2e9d46] hover:bg-green-700 text-white h-12 font-bold uppercase tracking-widest rounded-sm">
               Save
             </Button>
