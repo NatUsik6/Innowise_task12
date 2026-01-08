@@ -1,5 +1,5 @@
-type Primitive = string | number | boolean | undefined | null;
-type QueryParams = Record<string, Primitive | Primitive[]>;
+export type Primitive = string | number | boolean | undefined | null;
+export type QueryParams = Record<string, Primitive | Primitive[]>;
 
 const API_BASE_URL = '/api';
 
@@ -64,5 +64,13 @@ export const fetchClientApi = {
       body: body ? JSON.stringify(body) : undefined,
     });
     return data as T;
-  }
+  },
+
+  delete: async <T>(path: string, options: RequestInit = {}): Promise<T> => {
+    const data = await fetchClient(path, {
+      ...options,
+      method: 'DELETE',
+    });
+    return data as T;
+  },
 }  
