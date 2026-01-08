@@ -6,6 +6,7 @@ import { getOneSnippet, markSnippet } from "../../modules/posts/post.api";
 import { PostCard } from "../../components/PostCard";
 import { MessageSquare, Send } from "lucide-react";
 import { fetchClientApi } from "../../api/fetchClient";
+import { questionsApi } from "../../modules/questions/questions.api";
 
 export const PostPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -17,10 +18,34 @@ export const PostPage = () => {
   useEffect(() => {
     if (!id) return;
 
-    getOneSnippet(id)
-      .then(setSnippet)
-      .catch(console.error)
-      .finally(() => setLoading(false));
+    const loadContent = async () => {
+      setLoading(true);
+      try {
+        const data = await getOneSnippet(id);
+        setSnippet(data);
+      } catch {
+        try {
+          const qRes = await questionsApi.getOneQuestion(id);
+          const question = qRes.data;
+          const mappedQuestion: SnippetDto = {
+            id: String(question.id),
+            code: question.attachedCode || "",
+            language: "Markdown",
+            user: question.user,
+            marks: [], 
+            comments: []
+          };
+          setSnippet(mappedQuestion);
+        } catch (qError) {
+          console.error("Content not found in both snippets and questions", qError);
+          setSnippet(null);
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadContent();
   }, [id]);
 
   const handleSendComment = async () => {
