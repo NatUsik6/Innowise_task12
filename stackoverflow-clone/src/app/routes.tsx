@@ -3,10 +3,14 @@ import { ProtectedRoute } from "../components/ProtectedRoute";
 import { PublicRoute } from "../components/ProtectedRoute/PublicRoute";
 import { AccountPage } from "../pages/AccountPage";
 import { CreatePostPage } from "../pages/CreatePostPage";
+import { CreateQuestionPage } from "../pages/CreateQuestionPage";
+import { EditPostPage } from "../pages/EditPostPage";
+import { EditQuestionPage } from "../pages/EditQuestionPage";
 import { HomePage } from "../pages/HomePage";
 import { LoginPage } from "../pages/LoginPage";
 import { MyPostsPage } from "../pages/MyPostPage";
 import { PostPage } from "../pages/PostPage";
+import { QuestionsPage } from "../pages/QuestionsPage";
 import { RegisterPage } from "../pages/RegisterPage";
 import { UserPage } from "../pages/UserPage";
 import { UsersPage } from "../pages/UsersPage";
@@ -18,7 +22,22 @@ export const routes = [
       { path: "/", element: <HomePage /> },
       { path: "/home", element: <HomePage /> },
       { path: "/post/:id", element: <PostPage /> },
-      { path: "/create", element: <CreatePostPage /> },
+      { 
+        path: "/post/:id/edit",
+        element: (
+          <ProtectedRoute>
+            <EditPostPage />
+          </ProtectedRoute>
+        ) 
+      },
+      { 
+        path: "/create", 
+        element: (
+          <ProtectedRoute>
+            <CreatePostPage />
+          </ProtectedRoute>
+        ) 
+      },
       { path: "/my-posts", element: <MyPostsPage /> },
       { path: "/users", element: <UsersPage /> },
       { path: "/user/:id", element: <UserPage /> },
@@ -30,6 +49,24 @@ export const routes = [
           </ProtectedRoute>
         ) 
       },
+      { path: '/questions', element: <QuestionsPage /> },
+      {
+        path: '/questions/create',
+        element: (
+          <ProtectedRoute>
+            <CreateQuestionPage />
+          </ProtectedRoute>
+        ),
+      },
+      { path: "/questions/:id", element: <PostPage /> },
+      {
+        path: '/questions/:id/edit',
+        element: (
+          <ProtectedRoute>
+            <EditQuestionPage />
+          </ProtectedRoute>
+        ),
+      }
     ]
   },
   { path: "/login", 
@@ -38,7 +75,7 @@ export const routes = [
         <LoginPage />
       </PublicRoute>
       ),
-    },
+  },
   { path: "/register", 
     element: (
       <PublicRoute>
