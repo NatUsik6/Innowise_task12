@@ -15,13 +15,22 @@ export const Header = () => {
       </Link>
       <div className="flex items-center gap-4">
         {isAuthenticated ? (
-          <Button
-            variant="secondary" 
-            onClick={logout}
-            className="text-xs h-8 px-3 uppercase border border-transparent"
-          >
-            Sign Out
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button
+              variant="secondary"
+              onClick={() => navigate('/questions/create')}
+              className="text-xs h-8 px-4 uppercase bg-transparent border border-white hover:bg-white hover:text-[#005fb8] transition-colors"
+            >
+              Ask question
+            </Button>
+            <Button
+              variant="secondary" 
+              onClick={logout}
+              className="text-xs h-8 px-4 uppercase border border-transparent "
+            >
+              Sign Out
+            </Button>
+          </div>
         ) : (
           <div className="flex items-center gap-2">
             <Button 
