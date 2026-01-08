@@ -4,6 +4,7 @@ import { vs } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import type { MarkType, SnippetDto } from '../../types/post.types';
 import { MessageSquare, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { useAuth } from '../../modules/auth/hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
 
 interface PostCardProps {
   snippet: SnippetDto;
@@ -14,11 +15,13 @@ interface PostCardProps {
 
 export const PostCard: React.FC<PostCardProps> = ({ snippet, onMark, onCommentsClick, isLoggedIn }) => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const likesCount = snippet.marks.filter(m => m.type === 'like').length;
   const dislikesCount = snippet.marks.filter(m => m.type === 'dislike').length;
   const myMark = snippet.marks.find(m => m.user?.id === user?.id);
   const hasLiked = myMark?.type === 'like';
   const hasDisliked = myMark?.type === 'dislike';
+  const isOwner = user && String(user.id) === String(snippet.user.id);
   return (
     <div className="bg-white border border-gray-200 rounded-sm overflow-hidden shadow-sm">
       <div className="flex justify-between items-center px-4 py-2 border-b border-gray-100">
@@ -27,6 +30,17 @@ export const PostCard: React.FC<PostCardProps> = ({ snippet, onMark, onCommentsC
             <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" /></svg>
           </div>
           <span className="text-xs font-medium text-gray-600">{snippet.user.username}</span>
+          {isOwner && (
+             <button 
+               onClick={(e) => {
+                 e.stopPropagation();
+                 navigate(`/post/${snippet.id}/edit`);
+               }}
+               className="ml-2 text-[10px] text-blue-500 hover:underline uppercase font-bold"
+             >
+               Edit
+             </button>
+           )}
         </div>
         <div className="flex items-center gap-1.5 text-gray-400 italic">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 9l3 3-3 3m5 0h3" /></svg>
