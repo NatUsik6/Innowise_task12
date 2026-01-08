@@ -19,6 +19,17 @@ export const RegisterPage = () => {
     e.preventDefault();
     setError("");
 
+    if (username.length < 5) {
+      setError("Username must be at least 5 characters long");
+      return;
+    }
+
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])(?=.{8,})/;
+    if (!passwordRegex.test(password)) {
+      setError("Password is too weak. Please check the requirements below.");
+      return;
+    }
+
     if (!username || !password || !confirm) {
       setError("Please fill in all fields");
       return;
@@ -32,12 +43,9 @@ export const RegisterPage = () => {
     setIsLoading(true);
     try {
       await registerUser({ username, password });
-
       const user = await loginUser({ username, password });
       login(user);
-      
-      navigate("/home"); 
-
+      navigate("/home");
     } catch (_err) {
       void _err; 
       setError("Registration/Login failed. This username may already be taken or server error.");
@@ -53,24 +61,31 @@ export const RegisterPage = () => {
         className="bg-white p-6 rounded-lg shadow-md w-full max-w-sm flex flex-col gap-4"
       >
         <h2 className="text-xl font-semibold text-center">Register</h2>
-
-        <Input
-          label="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          placeholder="Create a username"
-          disabled={isLoading}
-        />
-
-        <Input
-          type="password"
-          label="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Create a password"
-          disabled={isLoading}
-        />
-
+        <div className="flex flex-col gap-1">
+          <Input
+            label="Username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="Create a username"
+            disabled={isLoading}
+          />
+          <p className="text-[10px] text-gray-400 uppercase italic px-1">
+            * At least 5 characters long
+          </p>
+        </div>
+        <div className="flex flex-col gap-1">
+          <Input
+            type="password"
+            label="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Create a password"
+            disabled={isLoading}
+          />
+          <p className="text-[10px] text-gray-400 uppercase italic px-1 leading-tight">
+            * Min 8 chars, must include: uppercase, lowercase, number and symbol (!@#$%^&*)
+          </p>
+        </div>
         <Input
           type="password"
           label="Confirm Password"
@@ -79,13 +94,10 @@ export const RegisterPage = () => {
           placeholder="Confirm password"
           disabled={isLoading}
         />
-
         {error && <p className="text-red-500 text-sm">{error}</p>}
-
         <Button type="submit" className="w-full" disabled={isLoading}>
           {isLoading ? 'Creating account...' : 'Create account'}
         </Button>
-
         <p className="text-center text-sm text-gray-600">
           Already have an account?{" "}
           <Link to="/login" className="text-blue-600 hover:underline">
