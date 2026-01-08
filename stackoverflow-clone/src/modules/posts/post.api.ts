@@ -1,5 +1,6 @@
 import { fetchClientApi } from "../../api/fetchClient";
 import type { CreateSnippetDto, MarkSnippetDto, MarkType, PaginatedSnippetsResponse, SnippetDto } from "../../types/post.types";
+import type { UpdateResponseDto } from "../users/users.types";
 
 interface WrappedResponse<T> {
   data: T;
@@ -41,5 +42,10 @@ export const getMySnippets = async (userId: string, page: number, limit: number 
   const response = await fetchClientApi.get<WrappedResponse<PaginatedSnippetsResponse>>("/snippets", { 
       params: { userId, page, limit } 
     });
+  return response.data;
+};
+
+export const updateSnippet = async (id: string | number, payload: { code: string; language: string }): Promise<UpdateResponseDto> => {
+  const response = await fetchClientApi.patch<{ data: UpdateResponseDto }>(`/snippets/${id}`, payload);
   return response.data;
 };
