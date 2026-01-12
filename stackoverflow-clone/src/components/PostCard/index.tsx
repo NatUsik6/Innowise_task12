@@ -1,10 +1,10 @@
-import React from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vs } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import type { MarkType, SnippetDto } from '../../types/post.types';
 import { MessageSquare, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { useAuth } from '../../modules/auth/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
+import { useCallback } from 'react';
 
 interface PostCardProps {
   snippet: SnippetDto;
@@ -22,6 +22,24 @@ export const PostCard: React.FC<PostCardProps> = ({ snippet, onMark, onCommentsC
   const hasLiked = myMark?.type === 'like';
   const hasDisliked = myMark?.type === 'dislike';
   const isOwner = user && String(user.id) === String(snippet.user.id);
+
+  const handleEditClick = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    navigate(`/post/${snippet.id}/edit`);
+  }, [navigate, snippet.id]);
+
+  const handleLikeClick = useCallback(() => {
+    onMark(snippet.id, 'LIKE');
+  }, [onMark, snippet.id]);
+
+  const handleDislikeClick = useCallback(() => {
+    onMark(snippet.id, 'DISLIKE');
+  }, [onMark, snippet.id]);
+
+  const handleCommentsClick = useCallback(() => {
+    onCommentsClick(snippet.id);
+  }, [onCommentsClick, snippet.id]);
+
   return (
     <div className="bg-white border border-gray-200 rounded-sm overflow-hidden shadow-sm">
       <div className="flex justify-between items-center px-4 py-2 border-b border-gray-100">
@@ -31,16 +49,13 @@ export const PostCard: React.FC<PostCardProps> = ({ snippet, onMark, onCommentsC
           </div>
           <span className="text-xs font-medium text-gray-600">{snippet.user.username}</span>
           {isOwner && (
-             <button 
-               onClick={(e) => {
-                 e.stopPropagation();
-                 navigate(`/post/${snippet.id}/edit`);
-               }}
-               className="ml-2 text-[10px] text-blue-500 hover:underline uppercase font-bold"
-             >
-               Edit
-             </button>
-           )}
+            <button 
+              onClick={handleEditClick}
+              className="ml-2 text-[10px] text-blue-500 hover:underline uppercase font-bold"
+            >
+              Edit
+            </button>
+          )}
         </div>
         <div className="flex items-center gap-1.5 text-gray-400 italic">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 9l3 3-3 3m5 0h3" /></svg>
@@ -62,7 +77,7 @@ export const PostCard: React.FC<PostCardProps> = ({ snippet, onMark, onCommentsC
         <div className="flex items-center gap-5">
           <button 
             disabled={!isLoggedIn}
-            onClick={() => onMark(snippet.id, 'LIKE')}
+            onClick={handleLikeClick}
             className={`flex items-center gap-1.5 transition-colors ${
               hasLiked ? 'text-blue-600' : 'text-gray-500 hover:text-blue-500'
             }`}
@@ -72,7 +87,7 @@ export const PostCard: React.FC<PostCardProps> = ({ snippet, onMark, onCommentsC
           </button>
           <button 
             disabled={!isLoggedIn}
-            onClick={() => onMark(snippet.id, 'DISLIKE')}
+            onClick={handleDislikeClick}
             className={`flex items-center gap-1.5 transition-colors ${
               hasDisliked ? 'text-red-600' : 'text-gray-500 hover:text-red-500'
             }`}
@@ -81,8 +96,8 @@ export const PostCard: React.FC<PostCardProps> = ({ snippet, onMark, onCommentsC
             <span className="text-xs font-bold">{dislikesCount}</span>
           </button>
         </div>
-        
-        <button onClick={() => onCommentsClick(snippet.id)} className="flex items-center gap-1.5 text-gray-400 hover:text-blue-500">
+
+        <button onClick={handleCommentsClick} className="flex items-center gap-1.5 text-gray-400 hover:text-blue-500">
           <span className="text-xs font-bold">{snippet.comments.length}</span>
           <MessageSquare size={16} />
         </button>
