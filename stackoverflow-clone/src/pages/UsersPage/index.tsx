@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { UserDto } from "../../modules/auth/auth.types";
-import { usersApi } from "../../modules/users/users.api";
+import { getAllUsers } from "../../modules/users/users.api";
 import { Loader2, Search, UserIcon } from "lucide-react";
 import { Input } from "../../ui/Input/Input";
 import { Link } from "react-router-dom";
@@ -17,10 +17,10 @@ export const UsersPage = () => {
   const loadUsers = useCallback(async (pageToLoad: number, search: string) => {
     setLoading(true);
     try {
-      const response = await usersApi.getAllUsers(pageToLoad, search);
-      if (response && response.data && Array.isArray(response.data.data)) {
-        const newUsers = response.data.data;
-        const paginationMeta = response.data.meta;
+      const response = await getAllUsers(pageToLoad, search);
+      if (response && Array.isArray(response.data)) {
+        const newUsers = response.data;
+        const paginationMeta = response.meta;
         setUsers(prev => 
           pageToLoad === 1 ? newUsers : [...prev, ...newUsers]
         );

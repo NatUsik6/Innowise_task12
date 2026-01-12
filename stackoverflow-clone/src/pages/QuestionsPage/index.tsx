@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { questionsApi } from '../../modules/questions/questions.api';
+import { getQuestions } from '../../modules/questions/questions.api';
 import { ChevronLeft, ChevronRight} from 'lucide-react';
 import type { QuestionDto } from '../../modules/questions/questions.types';
 import { QuestionCard } from '../../components/QuestionCard';
@@ -14,9 +14,9 @@ export const QuestionsPage = () => {
     const fetchQuestions = async () => {
       setLoading(true);
       try {
-        const response = await questionsApi.getQuestions(page, 15, "");
-        setQuestions(response.data.data);
-        setTotalPages(response.data.meta.totalPages);
+        const response = await getQuestions(page, 15, "");
+        setQuestions(response.data);
+        setTotalPages(response.meta.totalPages);
       } catch (error) {
         console.error("Failed to fetch questions:", error);
       } finally {

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { UserDto } from "../../modules/auth/auth.types";
 import type { UserStatisticDto } from "../../modules/users/users.types";
-import { usersApi } from "../../modules/users/users.api";
+import { getById, getStats } from "../../modules/users/users.api";
 import { ArrowLeft, Loader2, UserIcon } from "lucide-react";
 import { Button } from "../../ui/Button/Button";
 import { formatRating } from "../../utils/format";
@@ -21,13 +21,13 @@ export const UserPage = () => {
       setLoading(true);
       try {
         const [userRes, statsRes] = await Promise.all([
-          usersApi.getById(id),
-          usersApi.getStats(Number(id))
+          getById(id),
+          getStats(Number(id))
         ]);
         
-        setUserData(userRes.data);
-        if (statsRes.data && statsRes.data.statistic) {
-          setStats(statsRes.data.statistic);
+        setUserData(userRes);
+        if (statsRes && statsRes.statistic) {
+          setStats(statsRes.statistic);
         }
       } catch (err) {
         console.error('Failed to load user profile:', err);

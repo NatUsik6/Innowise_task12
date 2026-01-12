@@ -6,7 +6,7 @@ import { getOneSnippet, markSnippet } from "../../modules/posts/post.api";
 import { PostCard } from "../../components/PostCard";
 import { MessageSquare, Send } from "lucide-react";
 import { fetchClientApi } from "../../api/fetchClient";
-import { questionsApi } from "../../modules/questions/questions.api";
+import { getOneQuestion } from "../../modules/questions/questions.api";
 
 export const PostPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -25,8 +25,7 @@ export const PostPage = () => {
         setSnippet(data);
       } catch {
         try {
-          const qRes = await questionsApi.getOneQuestion(id);
-          const question = qRes.data;
+          const question = await getOneQuestion(id);
           const mappedQuestion: SnippetDto = {
             id: String(question.id),
             code: question.attachedCode || "",
@@ -52,11 +51,10 @@ export const PostPage = () => {
     if (!commentText.trim() || !id) return;
 
     try {
-      const response = await fetchClientApi.post<{ data: CommentDto }>("/comments", {
+      const newComment = await fetchClientApi.post<CommentDto>("/comments", {
         snippetId: Number(id),
         content: commentText
       });
-      const newComment = response.data; 
       setSnippet((prev) => {
         if (!prev) return prev;
         return {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { questionsApi } from "../../modules/questions/questions.api";
+import { createQuestion } from "../../modules/questions/questions.api";
 import { Button } from "../../ui/Button/Button";
 import { Input } from "../../ui/Input/Input";
 import { X } from "lucide-react";
@@ -21,7 +21,7 @@ export const CreateQuestionPage = () => {
     }
     setLoading(true);
     try {
-      await questionsApi.createQuestion(formData);
+      await createQuestion(formData);
       navigate("/questions");
     } catch (err) {
       console.error(err);

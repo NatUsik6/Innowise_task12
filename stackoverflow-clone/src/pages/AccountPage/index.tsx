@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../modules/auth/hooks/useAuth";
 import type { ChangePasswordDto, UserStatisticDto } from "../../modules/users/users.types";
-import { usersApi } from "../../modules/users/users.api";
+import { changePassword, getStats, updateMeProfile } from "../../modules/users/users.api";
 import { Button } from "../../ui/Button/Button";
 import { Input } from "../../ui/Input/Input";
 import { LogOut, Trash2, UserIcon } from "lucide-react";
@@ -21,10 +21,10 @@ export const AccountPage = () => {
     if (user?.id) {
       const userId = Number(user.id);
       
-      usersApi.getStats(userId)
+      getStats(userId)
         .then((res) => {
-          if (res.data && res.data.statistic) {
-            setStats(res.data.statistic);
+          if (res) {
+            setStats(res.statistic);
           }
         })
         .catch((err) => {
@@ -40,7 +40,7 @@ export const AccountPage = () => {
     if (!newUsername) return;
     setUpdateError("");
     try {
-      await usersApi.updateMeProfile(newUsername);
+      await updateMeProfile(newUsername);
     } catch (err) {
       if (err instanceof Error) {
         setUpdateError(err.message);
@@ -56,7 +56,7 @@ export const AccountPage = () => {
       return;
     }
     try {
-      await usersApi.changePassword(passwordData);
+      await changePassword(passwordData);
     } catch (err) {
       console.error(err);
     }

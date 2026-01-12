@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { questionsApi } from "../../modules/questions/questions.api";
+import { getOneQuestion, updateQuestion } from "../../modules/questions/questions.api";
 import { Button } from "../../ui/Button/Button";
 import { Input } from "../../ui/Input/Input";
 import { Save, X } from "lucide-react";
@@ -21,8 +21,7 @@ export const EditQuestionPage = () => {
 
     const loadQuestionData = async () => {
       try {
-        const response = await questionsApi.getOneQuestion(id);
-        const q = response.data;
+        const q = await getOneQuestion(id);
         setFormData({
           title: q.title,
           description: q.description,
@@ -44,7 +43,7 @@ export const EditQuestionPage = () => {
     if (!id || !formData.title.trim() || !formData.description.trim()) return;
     setIsSaving(true);
     try {
-      await questionsApi.updateQuestion(id, formData);
+      await updateQuestion(id, formData);
       navigate("/questions");
     } catch (error) {
       console.error("Failed to update question:", error);
