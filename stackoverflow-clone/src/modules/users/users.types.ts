@@ -1,10 +1,6 @@
 import type { PaginationMeta } from "../../types/post.types";
 import type { UserDto } from "../auth/auth.types";
 
-export interface ApiResponse<T> {
-  data: T;
-}
-
 export interface UserStatisticDto {
   rating: number;
   snippetsCount: number;
@@ -31,8 +27,6 @@ export interface ChangePasswordDto {
 }
 
 export interface PaginatedUsersResponse {
-  data: {
-    data: UserDto[];
-    meta: PaginationMeta;
-  }
+  data: UserDto[];
+  meta: PaginationMeta;
 }

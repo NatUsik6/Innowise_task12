@@ -1,10 +1,6 @@
 import type { PaginationMeta } from "../../types/post.types";
 import type { UserDto } from "../auth/auth.types";
 
-export interface ApiResponse<T> {
-  data: T;
-}
-
 export interface QuestionDto {
   id: number;
   title: string;
