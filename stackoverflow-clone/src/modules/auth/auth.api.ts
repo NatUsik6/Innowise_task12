@@ -1,35 +1,25 @@
 import { fetchClient } from "../../api/fetchClient";
 import type { AuthPayload, UserDto } from "./auth.types";
 
-interface WrappedAuthResponse {
-  data: UserDto;
-}
-
 export const loginUser = async (payload: AuthPayload): Promise<UserDto> => {
-  const response = await fetchClient('/auth/login', {
+  return fetchClient<UserDto>('/auth/login', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
-
-  return (response as WrappedAuthResponse).data;
 };
 
 export const registerUser = async (payload: AuthPayload): Promise<UserDto> => {
-  const response = await fetchClient('/register', {
+  return fetchClient<UserDto>('/register', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
-
-  return (response as WrappedAuthResponse).data;
-}
+};
 
 export const getAuthUser = async (): Promise<UserDto> => {
-  const response = await fetchClient ('/auth', {
+  return fetchClient<UserDto>('/auth', {
     method: 'GET'
   });
-
-  return (response as WrappedAuthResponse).data;
-}
+};
 
 export const logoutUser = async (): Promise<void> => {
   await fetchClient('/auth/logout', {
