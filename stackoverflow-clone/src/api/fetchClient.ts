@@ -1,9 +1,13 @@
 export type Primitive = string | number | boolean | undefined | null;
 export type QueryParams = Record<string, Primitive | Primitive[]>;
 
+interface ApiResponse<T> {
+  data: T;
+}
+
 const API_BASE_URL = '/api';
 
-export const fetchClient = async (url: string, options: RequestInit = {}) => {
+export const fetchClient = async <T>(url: string, options: RequestInit = {}): Promise<T> => {
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
     ...options.headers,
@@ -24,11 +28,11 @@ export const fetchClient = async (url: string, options: RequestInit = {}) => {
     }
 
     if (res.headers.get('Content-Length') === '0' || res.status === 204) {
-      return null; 
+      return null as T; 
     }
 
-    const data = await res.json();
-    return data;
+    const result = await res.json() as ApiResponse<T>;
+    return result.data;
   } catch (error) {
     console.error(`Error during fetch to ${API_BASE_URL}${url}:`, error);
     throw error;
@@ -42,35 +46,29 @@ export const fetchClientApi = {
       const query = new URLSearchParams(options.params as Record<string, string>).toString();
       finalPath = `${path}?${query}`;
     }
-    const data = await fetchClient(finalPath, { method: 'GET' });
-
-    return data as T;
+    return fetchClient<T>(finalPath, { method: 'GET' });
   },
 
   post: async <T, U = unknown>(path: string, body?: U, options: RequestInit = {}): Promise<T> => {
-    const data = await fetchClient(path, {
+    return fetchClient<T>(path, {
       ...options,
       method: 'POST',
       body: body ? JSON.stringify(body) : undefined,
     });
-    
-    return data as T;
   },
 
   patch: async <T, U = unknown>(path: string, body?: U, options: RequestInit = {}): Promise<T> => {
-    const data = await fetchClient(path, {
+    return fetchClient<T>(path, {
       ...options,
       method: 'PATCH',
       body: body ? JSON.stringify(body) : undefined,
     });
-    return data as T;
   },
 
   delete: async <T>(path: string, options: RequestInit = {}): Promise<T> => {
-    const data = await fetchClient(path, {
+    return fetchClient<T>(path, {
       ...options,
       method: 'DELETE',
     });
-    return data as T;
   },
 }  
