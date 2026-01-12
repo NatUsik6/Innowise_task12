@@ -42,12 +42,8 @@ export const EditPostPage = () => {
     setIsSaving(true);
     setStatusMessage("");
     try {
-      const result = await updateSnippet(id, { code, language });
-      if (result.affected > 0) {
-        navigate(`/post/${id}`);
-      } else {
-        setStatusMessage("No changes were made.");
-      }
+      await updateSnippet(id, { code, language });
+      navigate(`/post/${id}`);
     } catch (error) {
       console.error("Failed to update snippet", error);
     } finally {
